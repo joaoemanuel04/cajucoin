@@ -126,10 +126,36 @@ function mostrar(idCaixa, tipo, html) {
 // Erros do ethers/MetaMask -> mensagem legível.
 // Quando um require() falha, a mensagem dele vem em e.reason.
 function mensagemDeErro(e) {
-  if (e.code === "ACTION_REJECTED") return "Transação cancelada na MetaMask.";
+  if (e.code === "ACTION_REJECTED" || e?.info?.error?.code === 4001) return "Transação cancelada na MetaMask.";
   if (e.code === "INSUFFICIENT_FUNDS") return "Sem SepoliaETH para pagar o gas. Peça num faucet.";
-  if (e.reason) return "O contrato recusou: " + e.reason;
+  const motivo = motivoDoRevert(e);
+  if (motivo) return "O contrato recusou: " + motivo;
   return e.shortMessage || e.message || String(e);
+}
+
+// Acha a mensagem do require() em qualquer formato de erro.
+// Cada carteira/RPC embrulha o erro de um jeito; quando o ethers não
+// reconhece o formato, ele devolve "could not coalesce error" e perde o
+// motivo. Aqui procuramos o motivo no erro inteiro:
+//  1) e.reason, quando o ethers já decodificou;
+//  2) os dados de revert padrão: 0x08c379a0 + string codificada em ABI
+//     (é o que o Solidity gera para require(cond, "mensagem"));
+//  3) o texto "execution reverted: mensagem" que alguns nós devolvem.
+function motivoDoRevert(e) {
+  if (e.reason) return e.reason;
+  let texto = String(e.message || "");
+  try {
+    texto += " " + JSON.stringify(e, (_, v) => (typeof v === "bigint" ? v.toString() : v));
+  } catch (_) { /* erro com referência circular: fica só a mensagem */ }
+  const dados = texto.match(/0x08c379a0[0-9a-fA-F]{128,}/);
+  if (dados) {
+    try {
+      return ethers.AbiCoder.defaultAbiCoder().decode(["string"], "0x" + dados[0].slice(10))[0];
+    } catch (_) { /* dados incompletos: tenta o texto */ }
+  }
+  const frase = texto.match(/execution reverted:\s*([^"\\]+?)(?:"|\\|$)/i);
+  if (frase) return frase[1].trim();
+  return null;
 }
 
 // Simula, envia, espera o bloco e mostra o resultado.
