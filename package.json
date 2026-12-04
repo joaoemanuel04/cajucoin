@@ -1,0 +1,16 @@
+{
+  "name": "cajucoin",
+  "version": "1.0.0",
+  "description": "CajuCoin (CAJU): token ERC-20 de engajamento estudantil na Sepolia",
+  "scripts": {
+    "compilar": "node scripts/compilar.js",
+    "test": "node scripts/compilar.js && node test/testes.js"
+  },
+  "author": "João Emanuel Nery da Silva; Rebeka Beatriz Gonçalves de Oliveira",
+  "license": "MIT",
+  "dependencies": {
+    "ethers": "^6.17.0",
+    "ganache": "^7.9.2",
+    "solc": "0.8.24"
+  }
+}

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CajuCoin</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --bg: #faf6f1;
+      --card: #ffffff;
+      --text: #22201d;
+      --muted: #6f6a63;
+      --line: #ebe4da;
+      --caju: #d9480f;
+      --caju-soft: #fff0e6;
+      --folha: #2f6b4f;
+      --folha-soft: #e7f3ec;
+      --bad: #b42318;
+      --bad-soft: #fdecea;
+      --warn: #8a5a00;
+      --warn-soft: #fdf3dc;
+      --info-soft: #eef2f6;
+      --barra: #f1e9df;
+      --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #171513;
+        --card: #211e1b;
+        --text: #f1ece6;
+        --muted: #a69e94;
+        --line: #36312c;
+        --caju: #ff7a3d;
+        --caju-soft: #3a2418;
+        --folha: #6fc39a;
+        --folha-soft: #1d2f25;
+        --bad: #ff8a80;
+        --bad-soft: #3a1f1d;
+        --warn: #f0c068;
+        --warn-soft: #362b17;
+        --info-soft: #262c33;
+        --barra: #2d2925;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+
+    /* Cabeçalho */
+    header { border-bottom: 1px solid var(--line); background: var(--card); }
+    .topo { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 0; }
+    .marca { display: flex; align-items: center; gap: 12px; }
+    .moeda {
+      width: 42px; height: 42px; border-radius: 50%; flex: none;
+      background: var(--caju); color: #fff; display: grid; place-items: center;
+      font-weight: 800; font-size: .8rem; letter-spacing: .02em;
+      box-shadow: inset 0 0 0 3px rgba(255,255,255,.25);
+    }
+    .marca h1 { margin: 0; font-size: 1.15rem; }
+    .marca p { margin: 0; color: var(--muted); font-size: .82rem; }
+    .carteira { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .selo { font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--barra); color: var(--muted); }
+    .selo.dono { background: var(--caju-soft); color: var(--caju); }
+    .selo.emissor { background: var(--folha-soft); color: var(--folha); }
+    .selo.pausado { background: var(--bad-soft); color: var(--bad); }
+    .selo.ativo { background: var(--folha-soft); color: var(--folha); }
+    #conta { font-family: var(--mono); font-size: .8rem; color: var(--muted); }
+
+    /* Botões e campos */
+    button {
+      font: inherit; font-weight: 600; font-size: .88rem; cursor: pointer;
+      border: 0; border-radius: 8px; padding: 9px 16px;
+      background: var(--caju); color: #fff;
+    }
+    button.sec { background: transparent; color: var(--caju); border: 1px solid var(--caju); }
+    button.mini { padding: 4px 10px; font-size: .78rem; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    label { display: block; font-size: .8rem; font-weight: 600; margin: 12px 0 4px; }
+    input, select, textarea {
+      width: 100%; font: inherit; font-size: .9rem; padding: 9px 10px;
+      border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text);
+    }
+    textarea { font-family: var(--mono); font-size: .8rem; min-height: 88px; resize: vertical; }
+    .linha { display: flex; gap: 8px; align-items: flex-end; }
+    .linha > div { flex: 1; min-width: 0; }
+    .acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+    /* Cartões */
+    main { padding: 20px 0 32px; display: grid; gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; min-width: 0; }
+    .card h2 { margin: 0 0 2px; font-size: 1rem; }
+    .dica { margin: 0 0 6px; color: var(--muted); font-size: .82rem; }
+    .grade { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+
+    /* Números */
+    .numeros { display: grid; gap: 16px; grid-template-columns: 1.4fr 1fr 1fr; }
+    @media (max-width: 760px) { .numeros { grid-template-columns: 1fr; } }
+    .rotulo { font-size: .78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+    .grande { font-size: 2rem; font-weight: 750; letter-spacing: -.02em; margin: 4px 0; font-variant-numeric: tabular-nums; }
+    .grande small { font-size: .95rem; color: var(--muted); font-weight: 600; margin-left: 4px; }
+    .medio { font-size: 1.35rem; font-weight: 700; margin: 4px 0; font-variant-numeric: tabular-nums; }
+    .barra { height: 8px; background: var(--barra); border-radius: 999px; overflow: hidden; margin: 10px 0 6px; }
+    .barra div { height: 100%; background: var(--caju); width: 0; transition: width .6s; }
+    .legenda { font-size: .78rem; color: var(--muted); }
+
+    /* Resultado das ações */
+    .resultado { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: .85rem; word-break: break-word; }
+    .resultado.ok { display: block; background: var(--folha-soft); color: var(--folha); }
+    .resultado.bad { display: block; background: var(--bad-soft); color: var(--bad); }
+    .resultado.warn { display: block; background: var(--warn-soft); color: var(--warn); }
+    .resultado.info { display: block; background: var(--info-soft); color: var(--text); }
+    .resultado a { color: inherit; font-weight: 600; }
+
+    .restrito { display: none; }
+    .faixa { font-size: .72rem; font-weight: 700; color: var(--folha); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+    .faixa.dono { color: var(--caju); }
+
+    /* Atividade e ranking */
+    ul.lista { list-style: none; margin: 8px 0 0; padding: 0; }
+    ul.lista li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: .85rem; }
+    ul.lista li:last-child { border-bottom: 0; }
+    .icone { width: 30px; height: 30px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: .9rem; font-weight: 800; }
+    .icone.rec { background: var(--folha-soft); color: var(--folha); }
+    .icone.res { background: var(--bad-soft); color: var(--bad); }
+    .icone.tra { background: var(--info-soft); color: var(--muted); }
+    .icone.ini { background: var(--caju-soft); color: var(--caju); }
+    .item-corpo { flex: 1; min-width: 0; }
+    .item-corpo .sub { color: var(--muted); font-size: .78rem; }
+    .valor { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .valor.mais { color: var(--folha); }
+    .valor.menos { color: var(--bad); }
+    .end { font-family: var(--mono); font-size: .78rem; }
+    .pos { width: 22px; flex: none; font-weight: 800; color: var(--muted); text-align: center; padding-top: 4px; }
+    .vazio { color: var(--muted); font-size: .85rem; padding: 8px 0; }
+    a { color: var(--caju); }
+    footer { color: var(--muted); font-size: .78rem; text-align: center; padding: 8px 16px 28px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="wrap topo">
+    <div class="marca">
+      <div class="moeda" aria-hidden="true">CAJU</div>
+      <div>
+        <h1>CajuCoin</h1>
+        <p>Moeda de engajamento estudantil · rede Sepolia</p>
+      </div>
+    </div>
+    <div class="carteira">
+      <span id="status-token" class="selo">…</span>
+      <span id="selo-papel" class="selo">Visitante</span>
+      <span id="conta"></span>
+      <button id="btn-conectar">Conectar MetaMask</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<main>
+
+  <!-- Números principais -->
+  <section class="numeros">
+    <div class="card">
+      <div class="rotulo">Seu saldo</div>
+      <div class="grande"><span id="saldo">–</span><small>CAJU</small></div>
+      <div class="legenda" id="saldo-dica">Conecte a MetaMask para ver seu saldo.</div>
+      <div class="acoes"><button class="sec mini" id="btn-watch">Adicionar CAJU à MetaMask</button></div>
+    </div>
+    <div class="card">
+      <div class="rotulo">Em circulação</div>
+      <div class="medio"><span id="circulacao">–</span> CAJU</div>
+      <div class="barra"><div id="barra-supply"></div></div>
+      <div class="legenda"><span id="pct-supply">–</span> do supply máximo de 1.000.000</div>
+    </div>
+    <div class="card">
+      <div class="rotulo">Ainda pode ser emitido</div>
+      <div class="medio"><span id="restante">–</span> CAJU</div>
+      <div class="legenda">Reserva para recompensas futuras. Queimado em resgates: <strong id="queimado">–</strong> CAJU</div>
+    </div>
+  </section>
+
+  <!-- Ações de qualquer carteira -->
+  <section class="grade">
+    <div class="card">
+      <h2>Transferir</h2>
+      <p class="dica">Envie CAJU para outra carteira.</p>
+      <label for="para">Carteira de destino</label>
+      <input id="para" placeholder="0x..." autocomplete="off" spellcheck="false">
+      <div class="linha">
+        <div>
+          <label for="valor-transferir">Quantidade (CAJU)</label>
+          <input id="valor-transferir" inputmode="decimal" placeholder="10">
+        </div>
+        <button class="sec" id="btn-max" type="button">Máx</button>
+      </div>
+      <div class="acoes"><button id="btn-transferir">Transferir</button></div>
+      <div id="res-transferir" class="resultado"></div>
+    </div>
+
+    <div class="card">
+      <h2>Resgatar</h2>
+      <p class="dica">Troque CAJU por um item. O valor resgatado é queimado e sai de circulação.</p>
+      <label for="item">Item</label>
+      <select id="item">
+        <option value="Minicurso">Minicurso — 20 CAJU</option>
+        <option value="Impressoes (50 paginas)">Impressões, 50 páginas — 10 CAJU</option>
+        <option value="Camiseta do curso">Camiseta do curso — 60 CAJU</option>
+        <option value="Inscricao em evento">Inscrição em evento — 15 CAJU</option>
+      </select>
+      <label for="valor-resgatar">Quantidade (CAJU)</label>
+      <input id="valor-resgatar" inputmode="decimal" value="20">
+      <div class="acoes"><button id="btn-resgatar">Resgatar</button></div>
+      <div id="res-resgatar" class="resultado"></div>
+    </div>
+  </section>
+
+  <!-- Emissores -->
+  <section class="grade restrito" data-papel="emissor">
+    <div class="card">
+      <div class="faixa">Emissor</div>
+      <h2>Recompensar aluno</h2>
+      <p class="dica">Cria CAJU novo para um aluno, respeitando o supply máximo.</p>
+      <label for="aluno">Carteira do aluno</label>
+      <input id="aluno" placeholder="0x..." autocomplete="off" spellcheck="false">
+      <label for="valor-recompensa">Quantidade (CAJU)</label>
+      <input id="valor-recompensa" inputmode="decimal" placeholder="50">
+      <label for="motivo">Motivo</label>
+      <input id="motivo" placeholder="Monitoria de Algoritmos" maxlength="80">
+      <div class="acoes"><button id="btn-recompensar">Recompensar</button></div>
+      <div id="res-recompensar" class="resultado"></div>
+    </div>
+
+    <div class="card">
+      <div class="faixa">Emissor</div>
+      <h2>Recompensa em lote</h2>
+      <p class="dica">Mesmo valor para vários alunos numa transação só (até 100). Sai mais barato que uma por vez.</p>
+      <label for="lote">Carteiras, uma por linha</label>
+      <textarea id="lote" placeholder="0x...&#10;0x..." spellcheck="false"></textarea>
+      <div class="linha">
+        <div>
+          <label for="valor-lote">CAJU por aluno</label>
+          <input id="valor-lote" inputmode="decimal" placeholder="5">
+        </div>
+        <div>
+          <label for="motivo-lote">Motivo</label>
+          <input id="motivo-lote" placeholder="Hackathon" maxlength="80">
+        </div>
+      </div>
+      <div class="acoes"><button id="btn-lote">Recompensar todos</button></div>
+      <div id="res-lote" class="resultado"></div>
+    </div>
+  </section>
+
+  <!-- Dono -->
+  <section class="grade restrito" data-papel="dono">
+    <div class="card">
+      <div class="faixa dono">Dono do contrato</div>
+      <h2>Emissores autorizados</h2>
+      <p class="dica">Professores e organizadores que podem pagar recompensas.</p>
+      <label for="emissor">Carteira</label>
+      <input id="emissor" placeholder="0x..." autocomplete="off" spellcheck="false">
+      <div class="acoes">
+        <button id="btn-autorizar">Autorizar</button>
+        <button class="sec" id="btn-remover">Remover</button>
+      </div>
+      <div id="res-emissor" class="resultado"></div>
+    </div>
+
+    <div class="card">
+      <div class="faixa dono">Dono do contrato</div>
+      <h2>Pausa de emergência</h2>
+      <p class="dica">Congela transferências, recompensas e resgates. Saldos e consultas continuam visíveis.</p>
+      <div class="acoes"><button id="btn-pausa">Pausar token</button></div>
+      <div id="res-pausa" class="resultado"></div>
+    </div>
+  </section>
+
+  <!-- Dashboard -->
+  <section class="grade">
+    <div class="card">
+      <h2>Atividade recente</h2>
+      <p class="dica">Lida dos eventos do contrato na blockchain.</p>
+      <ul class="lista" id="atividade"><li class="vazio">Carregando…</li></ul>
+    </div>
+    <div class="card">
+      <h2>Maiores saldos</h2>
+      <p class="dica">Calculado a partir de todas as transferências registradas.</p>
+      <ul class="lista" id="ranking"><li class="vazio">Carregando…</li></ul>
+    </div>
+  </section>
+
+</main>
+</div>
+
+<footer>
+  João Emanuel Nery da Silva e Rebeka Beatriz Gonçalves de Oliveira · UESPI 2026 ·
+  <a id="link-contrato" target="_blank" rel="noopener">contrato no Etherscan</a>
+</footer>
+
+<script src="ethers.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
