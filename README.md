@@ -90,8 +90,7 @@ projeto-token/
 ├── frontend/          index.html, app.js, ethers.umd.min.js
 ├── scripts/compilar.js
 ├── test/testes.js
-├── README.md
-└── relatorio.pdf
+└── README.md
 ```
 
 ## Licença
